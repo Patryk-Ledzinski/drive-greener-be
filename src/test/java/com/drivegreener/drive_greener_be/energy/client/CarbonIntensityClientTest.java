@@ -109,11 +109,24 @@ class CarbonIntensityClientTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "{", "{}", "{\"data\":null}", "{\"data\":{}}",
-            "{\"data\":[null]}", "{\"data\":[{\"from\":\"invalid\"}]}"})
+            "{\"data\":[{\"from\":\"invalid\"}]}"})
     void rejectsInvalidResponses(String response) {
         respond(200, response);
 
         assertThrows(CarbonIntensityApiException.class, () -> client.getGenerationMix(FROM, TO));
+    }
+
+    @Test
+    void preservesUsableIntervalsWhenAnotherEntryHasMissingFields() {
+        respond(200, """
+                {"data":[null, {"from":"2026-12-09T12:30Z"},
+                  {"from":"2026-12-09T13:00Z","to":"2026-12-09T13:30Z","generationmix":null},
+                  %s
+                ]}
+                """.formatted(FIRST_INTERVAL));
+
+        assertEquals(List.of(FROM, Instant.parse("2026-12-09T13:00:00Z")),
+                client.getGenerationMix(FROM, TO).stream().map(GenerationIntervalDto::from).toList());
     }
 
     @Test

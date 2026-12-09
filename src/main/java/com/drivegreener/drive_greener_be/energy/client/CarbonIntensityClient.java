@@ -67,19 +67,10 @@ public class CarbonIntensityClient {
             throw new CarbonIntensityApiException("Carbon Intensity API response is missing the data array");
         }
 
-        for (GenerationIntervalDto interval : response.data()) {
-            if (interval == null || interval.from() == null || interval.to() == null
-                    || !interval.from().isBefore(interval.to()) || interval.generationmix() == null) {
-                throw new CarbonIntensityApiException("Carbon Intensity API returned an invalid generation interval");
-            }
-            if (interval.generationmix().stream()
-                    .anyMatch(mix -> mix == null || mix.fuel() == null || mix.perc() == null)) {
-                throw new CarbonIntensityApiException("Carbon Intensity API returned an invalid fuel mix entry");
-            }
-        }
-
         return response.data().stream()
-                .filter(interval -> !interval.from().isBefore(from) && !interval.to().isAfter(to))
+                .filter(interval -> interval != null && interval.from() != null && interval.to() != null
+                        && interval.from().isBefore(interval.to())
+                        && !interval.from().isBefore(from) && !interval.to().isAfter(to))
                 .sorted(Comparator.comparing(GenerationIntervalDto::from))
                 .toList();
     }
