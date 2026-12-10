@@ -29,6 +29,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -89,6 +91,7 @@ class ReservationApiTest {
         mvc.perform(post(RESERVATIONS).contentType(MediaType.APPLICATION_JSON).content(JSON.formatted(hours))
                         .header(CSRF_HEADER, "1").header(HttpHeaders.ORIGIN, FRONTEND))
                 .andExpect(status().isCreated())
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, allOf(containsString("no-store"), containsString("private"))))
                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS, "true"))
                 .andExpect(jsonPath("$.id").value(7))
                 .andExpect(jsonPath("$.chargerId").value(1))
@@ -147,6 +150,7 @@ class ReservationApiTest {
         when(reservations.getOwnReservations(owner.getValue())).thenReturn(List.of(reservation));
         mvc.perform(get(RESERVATIONS).session(firstSession))
                 .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, allOf(containsString("no-store"), containsString("private"))))
                 .andExpect(jsonPath("$[0].id").value(7))
                 .andExpect(jsonPath("$[0].ownerId").doesNotHaveJsonPath());
         mvc.perform(get(RESERVATIONS).session(secondSession).param("ownerId", owner.getValue().toString()))
@@ -161,7 +165,9 @@ class ReservationApiTest {
         mvc.perform(delete(RESERVATIONS + "/7").session(secondSession).header(CSRF_HEADER, "1"))
                 .andExpect(status().isNotFound());
         mvc.perform(delete(RESERVATIONS + "/7").session(firstSession).header(CSRF_HEADER, "1"))
-                .andExpect(status().isNoContent()).andExpect(content().string(""));
+                .andExpect(status().isNoContent())
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, allOf(containsString("no-store"), containsString("private"))))
+                .andExpect(content().string(""));
         verify(reservations).cancel(7L, owner.getValue());
     }
 

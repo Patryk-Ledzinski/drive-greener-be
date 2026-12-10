@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.ServletListenerRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,6 +14,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.mvc.WebContentInterceptor;
 import org.springframework.web.util.HttpSessionMutexListener;
 
 import java.net.URI;
@@ -48,6 +50,9 @@ class ApiWebConfiguration implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        var reservationCacheControl = new WebContentInterceptor();
+        reservationCacheControl.setCacheControl(CacheControl.noStore().cachePrivate());
+        registry.addInterceptor(reservationCacheControl).addPathPatterns("/api/reservations", "/api/reservations/**");
         registry.addInterceptor(new ReservationWriteProtection()).addPathPatterns("/api/reservations", "/api/reservations/**");
     }
 
