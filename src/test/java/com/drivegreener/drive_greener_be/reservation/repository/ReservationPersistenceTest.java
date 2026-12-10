@@ -1,7 +1,6 @@
 package com.drivegreener.drive_greener_be.reservation.repository;
 
 import com.drivegreener.drive_greener_be.charger.repository.ChargerRepository;
-<<<<<<< HEAD
 import com.drivegreener.drive_greener_be.charger.exception.ChargerNotFoundException;
 import com.drivegreener.drive_greener_be.charger.dto.response.OccupiedIntervalResponse;
 import com.drivegreener.drive_greener_be.charger.service.ChargerService;
@@ -21,47 +20,28 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
-=======
-import com.drivegreener.drive_greener_be.reservation.entity.Reservation;
-import jakarta.persistence.EntityManager;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
->>>>>>> origin/main
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-<<<<<<< HEAD
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
-=======
-import org.springframework.transaction.annotation.Transactional;
->>>>>>> origin/main
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.sql.SQLException;
-<<<<<<< HEAD
 import java.time.Clock;
-=======
->>>>>>> origin/main
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
-<<<<<<< HEAD
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-=======
->>>>>>> origin/main
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -100,7 +80,6 @@ class ReservationPersistenceTest {
     @Autowired
     private JdbcTemplate jdbc;
 
-<<<<<<< HEAD
     @Autowired
     private ReservationService reservationService;
 
@@ -230,8 +209,6 @@ class ReservationPersistenceTest {
         }
     }
 
-=======
->>>>>>> origin/main
     @Test
     void appliesBothMigrationsAndSeedsOnlyChargers() {
         var versions = jdbc.queryForList(
